@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Live Metals Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #1b1b1b;
+      padding: 18px;
+      border-radius: 14px;
+      width: 280px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(0,0,0,0.6);
+    }
+
+    .title {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 34px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .unit {
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 6px;
+    }
+
+    button {
+      flex: 1;
+      padding: 6px;
+      border: none;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: white;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    button.active {
+      background: #4caf50;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="title" id="metalName">Gold</div>
+
+  <div class="buttons">
+    <button onclick="setMetal('gold')" class="active">Gold</button>
+    <button onclick="setMetal('silver')">Silver</button>
+    <button onclick="setMetal('platinum')">Platinum</button>
+    <button onclick="setMetal('palladium')">Palladium</button>
+  </div>
+
+  <div class="price" id="price">Loading...</div>
+  <div class="unit">USD / troy oz</div>
+</div>
+
+<script>
+let currentMetal = "gold";
+
+const endpoints = {
+  gold: "https://api.metals.live/v1/spot/gold",
+  silver: "https://api.metals.live/v1/spot/silver",
+  platinum: "https://api.metals.live/v1/spot/platinum",
+  palladium: "https://api.metals.live/v1/spot/palladium"
+};
+
+function setMetal(metal) {
+  currentMetal = metal;
+
+  document.getElementById("metalName").innerText =
+    metal.charAt(0).toUpperCase() + metal.slice(1);
+
+  document.querySelectorAll("button").forEach(btn =>
+    btn.classList.remove("active")
+  );
+
+  event.target.classList.add("active");
+
+  fetchPrice();
+}
+
+async function fetchPrice() {
+  try {
+    const url = endpoints[currentMetal];
+    const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+
+    const res = await fetch(proxy);
+    const data = await res.json();
+
+    const price = data[0][1];
+
+    document.getElementById("price").innerText =
+      "$" + Number(price).toFixed(2);
+
+  } catch (e) {
+    document.getElementById("price").innerText = "N/A";
+    console.log(e);
+  }
+}
+
+fetchPrice();
+setInterval(fetchPrice, 30000);
+</script>
+
+</body>
+</html>
